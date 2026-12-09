@@ -1,0 +1,161 @@
+{% extends "aniversarios/base.html" %}
+{% load static %}
+
+{% block titulo %}Cartão para {{ aniversario.nome }}{% endblock %}
+
+{% block estilo %}
+<style>
+    .cartao-area { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 820px) { .cartao-area { grid-template-columns: 1fr; } }
+    .palco-cartao { position: relative; }
+
+    /* ===== O cartão ===== */
+    .cartao {
+        position: relative; overflow: hidden; border-radius: 24px; padding: 36px 30px; color: #fff; min-height: 380px;
+        background: linear-gradient(145deg, {{ aniversario.signo.cor }}, #ff5c8a 70%, #ffc94d);
+        box-shadow: 0 20px 50px rgba(124, 77, 255, .3);
+        display: flex; flex-direction: column; justify-content: center;
+        transition: background .5s;
+    }
+    .cartao.escondido { visibility: hidden; }
+    .cartao.revelado { animation: entrar .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes entrar { from { transform: rotate(-6deg) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+    .cartao .enfeite { position: absolute; font-size: 40px; opacity: .35; animation: flutuar 3s ease-in-out infinite alternate; pointer-events: none; }
+    @keyframes flutuar { to { transform: translateY(-12px) rotate(10deg); } }
+    .cartao .topo-cartao { font-size: 14px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; opacity: .9; }
+    .cartao h2 { font-size: 40px; font-weight: 900; margin: 6px 0 18px; line-height: 1.05; }
+    .cartao .texto { font-size: 18px; font-weight: 700; line-height: 1.5; white-space: pre-wrap; position: relative; }
+    .cartao .idade {
+        position: absolute; right: 22px; top: 18px; width: 70px; height: 70px; border-radius: 50%;
+        background: rgba(255,255,255,.25); display: grid; place-items: center; font-weight: 900; font-size: 26px;
+    }
+
+    /* ===== Presente fechado (fica por cima do cartão até ser aberto) ===== */
+    .presente {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        cursor: pointer; z-index: 5; user-select: none;
+    }
+    .caixa { position: relative; width: 190px; height: 150px; animation: balancar 1.6s ease-in-out infinite; }
+    @keyframes balancar { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } 90% { transform: rotate(-3deg); } }
+    .caixa-corpo { position: absolute; bottom: 0; left: 10px; right: 10px; height: 110px; border-radius: 10px;
+        background: linear-gradient(90deg, transparent 42%, #ffc94d 42% 58%, transparent 58%), linear-gradient(#ff5c8a, #e8427a); }
+    .caixa-tampa { position: absolute; top: 14px; left: 0; right: 0; height: 36px; border-radius: 10px; z-index: 2;
+        background: linear-gradient(90deg, transparent 42%, #ffc94d 42% 58%, transparent 58%), linear-gradient(#ff7aa2, #ff5c8a);
+        transition: transform .7s cubic-bezier(.3, 1.6, .5, 1), opacity .7s; }
+    .laco { position: absolute; top: -18px; left: 50%; margin-left: -34px; width: 68px; height: 36px; }
+    .laco::before, .laco::after { content: ""; position: absolute; top: 4px; width: 30px; height: 26px; border: 7px solid #ffc94d; border-radius: 50% 50% 0 50%; }
+    .laco::before { left: 0; transform: rotate(-20deg); }
+    .laco::after { right: 0; transform: rotate(20deg) scaleX(-1); }
+    .presente p { font-weight: 900; color: var(--roxo); margin-top: 20px; font-size: 18px; }
+    .presente.abrindo .caixa { animation: none; }
+    .presente.abrindo .caixa-tampa { transform: translateY(-160px) rotate(-35deg); opacity: 0; }
+    .presente.abrindo .caixa-corpo { animation: cair .6s .35s ease-in forwards; }
+    @keyframes cair { to { transform: translateY(60px) scale(.6); opacity: 0; } }
+    .presente.abrindo p { opacity: 0; transition: opacity .2s; }
+
+    /* ===== Adesivos ===== */
+    .adesivo { position: absolute; font-size: 44px; cursor: grab; user-select: none; touch-action: none; z-index: 3; line-height: 1; filter: drop-shadow(0 3px 4px #0003); }
+    .adesivo.arrastando { cursor: grabbing; transform: scale(1.2); }
+    .paleta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .paleta span {
+        font-size: 30px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px;
+        background: var(--fundo); border: 1.5px solid var(--borda); cursor: grab; user-select: none; touch-action: none; transition: transform .12s;
+    }
+    .paleta span:hover { transform: scale(1.12) rotate(-6deg); }
+    .cores { display: flex; gap: 8px; margin: 8px 0 4px; }
+    .cores button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--borda); cursor: pointer; }
+    .cores button.ativa { box-shadow: 0 0 0 3px var(--roxo); }
+    .secao { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda); }
+
+    textarea { min-height: 130px; resize: vertical; }
+    .botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .dica { background: var(--roxo-claro); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 16px; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>💌 Cartão de parabéns</h1>
+<p class="subtitulo">Para <strong>{{ aniversario.nome }}</strong>. Decore, edite a mensagem e mande direto no WhatsApp.</p>
+
+<div class="cartao-area">
+    <div class="palco-cartao">
+        {# Quando a página abre pela primeira vez, o cartão vem embrulhado. Ao trocar de mensagem, já vem aberto. #}
+        {% if not request.GET.modelo %}
+            <div class="presente" id="presente" role="button" tabindex="0" aria-label="Abrir presente">
+                <div class="caixa">
+                    <div class="caixa-tampa"><div class="laco"></div></div>
+                    <div class="caixa-corpo"></div>
+                </div>
+                <p>Clique para abrir 🎁</p>
+            </div>
+        {% endif %}
+
+        <div class="cartao {% if not request.GET.modelo %}escondido{% endif %}" id="cartao">
+            <span class="enfeite" style="left: 18px; bottom: 16px">🎈</span>
+            <span class="enfeite" style="left: 45%; top: 12px; animation-delay: 1.4s">✨</span>
+            <div class="idade">{{ aniversario.idade_que_vai_fazer }}</div>
+            <div class="topo-cartao">{{ aniversario.proximo_aniversario|date:"d \d\e F" }}</div>
+            <h2>Feliz<br>aniversário!</h2>
+            {# Esse texto é atualizado pelo JavaScript enquanto você digita #}
+            <div class="texto" id="previa">{{ mensagem }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <label for="mensagem"><strong>Mensagem</strong></label>
+        <textarea id="mensagem">{{ mensagem }}</textarea>
+
+        <div class="botoes">
+            {# O href é montado pelo JavaScript com a mensagem atual #}
+            <a class="botao whatsapp" id="enviar" target="_blank" rel="noopener" href="#">📲 Enviar no WhatsApp</a>
+            <button class="botao secundario" type="button" id="copiar">📋 Copiar</button>
+            <a class="botao secundario" href="?modelo={{ proximo_modelo }}">🔄 Outra mensagem</a>
+        </div>
+
+        <div class="secao">
+            <strong>✨ Adesivos</strong> <span class="muted">arraste para o cartão · dois cliques remove</span>
+            <div class="paleta" id="paleta">
+                <span>🎈</span><span>🎉</span><span>🎁</span><span>🎂</span><span>🥳</span><span>💖</span>
+                <span>⭐</span><span>🌈</span><span>🍰</span><span>🦄</span><span>😂</span><span>🔥</span>
+            </div>
+            <button class="botao secundario pequeno" type="button" id="limpar">🧽 Tirar adesivos</button>
+        </div>
+
+        <div class="secao">
+            <strong>🎨 Cor do cartão</strong>
+            <div class="cores" id="cores">
+                <button type="button" class="ativa" data-fundo="linear-gradient(145deg, {{ aniversario.signo.cor }}, #ff5c8a 70%, #ffc94d)" style="background: linear-gradient(145deg, {{ aniversario.signo.cor }}, #ff5c8a)" title="Cor do signo"></button>
+                <button type="button" data-fundo="linear-gradient(145deg, #7c4dff, #3d9be9)" style="background: linear-gradient(145deg, #7c4dff, #3d9be9)" title="Galáxia"></button>
+                <button type="button" data-fundo="linear-gradient(145deg, #22c55e, #ffc94d)" style="background: linear-gradient(145deg, #22c55e, #ffc94d)" title="Limonada"></button>
+                <button type="button" data-fundo="linear-gradient(145deg, #ff8a3d, #e04848)" style="background: linear-gradient(145deg, #ff8a3d, #e04848)" title="Pôr do sol"></button>
+                <button type="button" data-fundo="linear-gradient(145deg, #2a2440, #5b2fd6)" style="background: linear-gradient(145deg, #2a2440, #5b2fd6)" title="Noite"></button>
+            </div>
+        </div>
+
+        {% if not aniversario.parabenizado %}
+            <form method="post" action="{% url 'alternar_aniversario' aniversario.pk %}" style="margin-top:14px">
+                {% csrf_token %}
+                <button class="botao secundario" type="submit">✅ Já mandei! Marcar como parabenizado</button>
+            </form>
+        {% endif %}
+
+        <div class="dica">
+            {% if numero_whatsapp %}
+                O WhatsApp vai abrir na conversa com <strong>{{ aniversario.telefone }}</strong>, com a mensagem já escrita. É só apertar enviar.
+            {% else %}
+                Essa pessoa não tem WhatsApp cadastrado, então você vai escolher o contato quando o WhatsApp abrir.
+                <a href="{% url 'editar_aniversario' aniversario.pk %}">Cadastrar número</a>
+            {% endif %}
+            <br><span class="muted">Os adesivos e a cor são para enfeitar a tela; pelo WhatsApp vai o texto da mensagem.</span>
+        </div>
+    </div>
+</div>
+
+<p style="margin-top:20px"><a href="{% url 'detalhe_aniversario' aniversario.pk %}">← Voltar para {{ aniversario.nome }}</a></p>
+
+<div id="dados-cartao" hidden data-numero="{{ numero_whatsapp }}"></div>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'aniversarios/js/cartao.js' %}"></script>
+{% endblock %}

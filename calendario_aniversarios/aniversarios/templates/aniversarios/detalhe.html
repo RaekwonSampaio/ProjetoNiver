@@ -1,0 +1,119 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}{{ aniversario.nome }}{% endblock %}
+
+{% block estilo %}
+<style>
+    .perfil { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .perfil .avatar { width: 84px; height: 84px; font-size: 30px; }
+    .perfil h1 { margin: 0; }
+    .colunas { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .colunas { grid-template-columns: 1fr; } }
+    .card h2 { margin: 0 0 14px; font-size: 20px; font-weight: 900; }
+    .linha { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--borda); }
+    .linha:last-child { border-bottom: 0; }
+    .linha span:first-child { color: var(--cinza); font-weight: 700; }
+    .linha span:last-child { font-weight: 800; text-align: right; }
+
+    .signos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .signo-box { text-align: center; border-radius: 14px; padding: 12px 6px; background: var(--roxo-claro); }
+    .signo-box .grande { font-size: 30px; }
+    .signo-box strong { display: block; font-size: 15px; }
+    .signo-box span { font-size: 12px; color: var(--cinza); font-weight: 700; }
+    .horoscopo {
+        background: #fffaf0; border: 1.5px dashed var(--amarelo); border-radius: 14px; padding: 14px;
+        font-weight: 700; font-style: italic;
+    }
+
+    .numeros { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .numero { background: var(--fundo); border-radius: 14px; padding: 14px; }
+    .numero .emoji { font-size: 22px; }
+    .numero strong { display: block; font-size: 22px; font-weight: 900; color: var(--roxo); }
+    .numero span { font-size: 13px; color: var(--cinza); font-weight: 700; }
+
+    .botoes { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="card perfil aparecer" {% if aniversario.e_hoje %}data-confete{% endif %}>
+    <div class="avatar" style="background: {{ aniversario.signo.cor }}">{{ aniversario.iniciais }}</div>
+    <div style="flex:1">
+        <h1>{{ aniversario.nome }} {% if aniversario.e_hoje %}🎂{% endif %}</h1>
+        <div class="muted" style="font-size:16px; font-weight:700">
+            {% if aniversario.e_hoje %}<span style="color:var(--rosa)">É hoje! Fazendo {{ aniversario.idade_que_vai_fazer }} anos 🎉</span>
+            {% else %}Faz {{ aniversario.idade_que_vai_fazer }} anos em {{ aniversario.dias_para_aniversario }} dia{{ aniversario.dias_para_aniversario|pluralize }}
+            ({{ aniversario.proximo_aniversario|date:"d/m, l" }}){% endif %}
+        </div>
+        <div style="margin-top:8px">
+            <span class="etiqueta">{{ aniversario.get_relacao_display }}</span>
+            {% if aniversario.parabenizado %}<span class="etiqueta ok">✓ já parabenizado</span>
+            {% else %}<span class="etiqueta pendente">pendente</span>{% endif %}
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <a class="botao" href="{% url 'cartao' aniversario.pk %}">💌 Criar cartão</a>
+        <a class="botao secundario" href="{% url 'bolo' aniversario.pk %}">🎂 Soprar velas</a>
+    </div>
+</div>
+
+<div class="colunas">
+    <div>
+        <div class="card">
+            <h2>✨ Signos</h2>
+            <div class="signos">
+                <div class="signo-box">
+                    <div class="grande">{{ aniversario.signo.emoji }}</div>
+                    <strong>{{ aniversario.signo.nome }}</strong><span>signo</span>
+                </div>
+                <div class="signo-box" style="background: {{ aniversario.signo.cor }}22">
+                    <div class="grande">{{ aniversario.signo.elemento_emoji }}</div>
+                    <strong>{{ aniversario.signo.elemento }}</strong><span>elemento</span>
+                </div>
+                <div class="signo-box">
+                    <div class="grande">{{ aniversario.signo_chines.emoji }}</div>
+                    <strong>{{ aniversario.signo_chines.nome }}</strong><span>horóscopo chinês</span>
+                </div>
+            </div>
+            <div class="horoscopo">🔮 Horóscopo de hoje: “{{ horoscopo }}”</div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Informações</h2>
+            <div class="linha"><span>Nascimento</span><span>{{ aniversario.data_nascimento|date:"d/m/Y" }}</span></div>
+            <div class="linha"><span>WhatsApp</span><span>{{ aniversario.telefone|default:"—" }}</span></div>
+            <div class="linha"><span>Observações</span><span>{{ aniversario.observacoes|default:"—"|linebreaksbr }}</span></div>
+            <div class="linha"><span>Cadastrado em</span><span>{{ aniversario.criado_em|date:"d/m/Y H:i" }}</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🔢 {{ aniversario.nome.split.0 }} em números</h2>
+        <div class="numeros">
+            <div class="numero"><div class="emoji">📅</div><strong>{{ numeros.dias_vividos }}</strong><span>dias vividos</span></div>
+            <div class="numero"><div class="emoji">🔴</div><strong>{{ numeros.idade_marte }}</strong><span>anos em Marte</span></div>
+            <div class="numero"><div class="emoji">🐶</div><strong>{{ numeros.idade_cachorro }}</strong><span>anos de cachorro</span></div>
+            <div class="numero"><div class="emoji">❤️</div><strong>~{{ numeros.batimentos_milhoes }} mi</strong><span>batidas do coração</span></div>
+            <div class="numero"><div class="emoji">🍀</div><strong>{{ numero_sorte }}</strong><span>número da sorte</span></div>
+            <div class="numero"><div class="emoji">🔟</div>
+                <strong>{{ numeros.data_10mil_dias|date:"d/m/Y" }}</strong>
+                <span>{% if numeros.faltam_10mil_dias > 0 %}faz 10.000 dias (faltam {{ numeros.faltam_10mil_dias }}){% elif numeros.faltam_10mil_dias == 0 %}faz 10.000 dias HOJE!{% else %}completou 10.000 dias{% endif %}</span>
+            </div>
+        </div>
+        <p class="muted" style="margin-bottom:0">Números aproximados e de brincadeira 😄</p>
+    </div>
+</div>
+
+<div class="botoes">
+    <form method="post" action="{% url 'alternar_aniversario' aniversario.pk %}" style="margin:0">
+        {% csrf_token %}
+        <button class="botao" type="submit">
+            {% if aniversario.parabenizado %}↩ Marcar como pendente{% else %}🎉 Marcar como parabenizado{% endif %}
+        </button>
+    </form>
+    <a class="botao secundario" href="{% url 'duelo' %}?a={{ aniversario.pk }}">⚔️ Desafiar para duelo</a>
+    <a class="botao secundario" href="{% url 'compatibilidade' %}?a={{ aniversario.pk }}">💞 Ver compatibilidade</a>
+    <a class="botao secundario" href="{% url 'editar_aniversario' aniversario.pk %}">Editar</a>
+    <a class="botao perigo" href="{% url 'excluir_aniversario' aniversario.pk %}">Excluir</a>
+</div>
+{% endblock %}

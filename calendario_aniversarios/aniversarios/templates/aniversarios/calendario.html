@@ -1,0 +1,68 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}Calendário - {{ nome_mes }} {{ ano }}{% endblock %}
+
+{% block conteudo %}
+<style>
+    .nav-mes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .nav-mes h1 { margin: 0; }
+    table.calendario { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
+    .calendario th { padding: 8px; color: var(--cinza); font-size: 13px; }
+    .calendario td {
+        border: 1px solid var(--borda);
+        height: 90px;
+        vertical-align: top;
+        padding: 6px;
+        font-size: 13px;
+    }
+    .calendario td.vazio { background: #f4f2f8; }
+    .calendario td.hoje { background: var(--roxo-claro); border: 2px solid var(--roxo); }
+    .calendario td.tem-aniversario .numero { color: var(--rosa); font-weight: 700; }
+    .calendario .numero { font-weight: 600; }
+    .calendario a {
+        display: block;
+        margin-top: 4px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        background: #fde8f1;
+        color: #a3285b;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+<div class="nav-mes">
+    <a class="botao secundario" href="?mes={{ mes_anterior }}&ano={{ ano_anterior }}">← Anterior</a>
+    <h1>{{ nome_mes }} de {{ ano }}</h1>
+    <a class="botao secundario" href="?mes={{ mes_seguinte }}&ano={{ ano_seguinte }}">Próximo →</a>
+</div>
+
+<table class="calendario">
+    <thead>
+        <tr>
+            {% for dia_semana in dias_semana %}<th>{{ dia_semana }}</th>{% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for semana in semanas %}
+            <tr>
+                {% for celula in semana %}
+                    {% if celula.dia == 0 %}
+                        <td class="vazio"></td>
+                    {% else %}
+                        <td class="{% if celula.hoje %}hoje{% endif %} {% if celula.pessoas %}tem-aniversario{% endif %}">
+                            <span class="numero">{{ celula.dia }}</span>
+                            {% for pessoa in celula.pessoas %}
+                                <a href="{% url 'detalhe_aniversario' pessoa.pk %}" title="{{ pessoa.nome }}">🎂 {{ pessoa.nome }}</a>
+                            {% endfor %}
+                        </td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top:16px"><a class="botao secundario" href="?">Voltar para o mês atual</a></p>
+{% endblock %}

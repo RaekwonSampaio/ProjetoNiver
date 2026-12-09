@@ -1,0 +1,112 @@
+{% extends "aniversarios/base.html" %}
+{% load static %}
+
+{% block titulo %}Jogos{% endblock %}
+
+{% block estilo %}
+<style>
+    .jogos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .jogos { grid-template-columns: 1fr; } }
+    .card h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+
+    /* ===== Roleta ===== */
+    .roleta-area { position: relative; width: 340px; max-width: 100%; margin: 18px auto 10px; }
+    .roleta-area canvas { width: 100%; display: block; }
+    .seta {
+        position: absolute; top: -6px; left: 50%; margin-left: -16px; width: 0; height: 0; z-index: 2;
+        border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid var(--rosa);
+        filter: drop-shadow(0 3px 3px #0003);
+    }
+    .seta.tic { animation: tic .12s ease; }
+    @keyframes tic { 50% { transform: rotate(-14deg); } }
+    .resultado-roleta { text-align: center; min-height: 92px; }
+    .resultado-roleta .nome { font-size: 26px; font-weight: 900; color: var(--roxo); animation: aparecer .4s ease; }
+    .resultado-roleta .botoes { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+
+    /* ===== Quiz ===== */
+    .quiz-topo { display: flex; justify-content: space-between; font-weight: 900; color: var(--cinza); margin: 14px 0 6px; }
+    .quiz-topo .pontos { color: var(--roxo); }
+    .tempo { height: 8px; background: var(--roxo-claro); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .tempo div { height: 100%; width: 100%; background: var(--gradiente); }
+    .pergunta { font-size: 22px; font-weight: 900; margin: 0 0 16px; min-height: 60px; }
+    .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opcao {
+        padding: 14px; border-radius: 14px; border: 2px solid var(--borda); background: #fff;
+        font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; transition: transform .12s, border-color .12s;
+    }
+    .opcao:hover:not(:disabled) { border-color: var(--roxo); transform: translateY(-2px); }
+    .opcao.certa { background: #e3f7ec; border-color: var(--verde); color: var(--verde); animation: pop .35s; }
+    .opcao.errada { background: #fdecec; border-color: var(--vermelho); color: var(--vermelho); animation: chacoalhar .35s; }
+    .opcao:disabled { cursor: default; }
+    @keyframes pop { 50% { transform: scale(1.06); } }
+    @keyframes chacoalhar { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .sequencia { text-align: center; font-weight: 900; color: var(--rosa); min-height: 26px; margin-top: 12px; }
+    .tela-quiz { text-align: center; padding: 20px 0; }
+    .tela-quiz .grande { font-size: 60px; }
+    .tela-quiz .placar-final { font-size: 40px; font-weight: 900; color: var(--roxo); }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>🎮 Jogos</h1>
+<p class="subtitulo">Brincadeiras com a sua lista de aniversários.</p>
+
+{% if total < 2 %}
+    <div class="card">Cadastre pelo menos duas pessoas para liberar os jogos 🎈
+        <a href="{% url 'criar_aniversario' %}">Cadastrar agora</a></div>
+{% else %}
+<div class="jogos">
+    {# ===== Roleta ===== #}
+    <div class="card">
+        <h2>🎡 Roleta da galera</h2>
+        <p class="muted" style="margin:0">Gire para sortear alguém. Bom para decidir quem vai organizar a próxima festa!</p>
+        <div class="roleta-area">
+            <div class="seta" id="seta"></div>
+            <canvas id="roleta" width="680" height="680"></canvas>
+        </div>
+        <div class="resultado-roleta" id="resultado-roleta">
+            <button class="botao" type="button" id="girar">🎲 Girar roleta</button>
+        </div>
+    </div>
+
+    {# ===== Quiz ===== #}
+    <div class="card">
+        <h2>🧠 Quiz da galera</h2>
+        <p class="muted" style="margin:0">10 perguntas sobre os aniversários da sua lista. Responda rápido: acertos seguidos valem bônus!</p>
+
+        <div class="tela-quiz" id="quiz-inicio">
+            <div class="grande">🤔</div>
+            <p>Você conhece mesmo a sua galera?</p>
+            <p class="muted" id="recorde"></p>
+            <button class="botao" type="button" id="comecar-quiz">Começar quiz</button>
+        </div>
+
+        <div id="quiz-jogo" hidden>
+            <div class="quiz-topo"><span id="contador">Pergunta 1/10</span><span class="pontos" id="pontos">0 pts</span></div>
+            <div class="tempo"><div id="tempo"></div></div>
+            <p class="pergunta" id="pergunta"></p>
+            <div class="opcoes" id="opcoes"></div>
+            <div class="sequencia" id="sequencia"></div>
+        </div>
+
+        <div class="tela-quiz" id="quiz-fim" hidden>
+            <div class="grande" id="fim-emoji">🏆</div>
+            <div class="placar-final" id="fim-pontos"></div>
+            <p id="fim-texto"></p>
+            <button class="botao" type="button" id="de-novo">🔁 Jogar de novo</button>
+        </div>
+    </div>
+</div>
+
+{# Endereços com o número 0 no lugar do id; o JS troca o 0 pelo id da pessoa sorteada #}
+<div id="urls" hidden
+     data-detalhe="{% url 'detalhe_aniversario' 0 %}"
+     data-cartao="{% url 'cartao' 0 %}"
+     data-bolo="{% url 'bolo' 0 %}"></div>
+{{ dados_jogos|json_script:"dados-jogos" }}
+{% endif %}
+{% endblock %}
+
+{% block script %}
+{% if total >= 2 %}<script src="{% static 'aniversarios/js/jogos.js' %}"></script>{% endif %}
+{% endblock %}

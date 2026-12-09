@@ -1,0 +1,274 @@
+{% extends "aniversarios/base.html" %}
+{% load l10n static %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block estilo %}
+<style>
+    .painel { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 8px; }
+    @media (max-width: 820px) { .painel { grid-template-columns: 1fr; } }
+
+    /* Contagem regressiva */
+    .contagem {
+        background: var(--gradiente); color: #fff; border: 0; position: relative; overflow: hidden;
+    }
+    .contagem::after {
+        content: "🎈"; position: absolute; right: -10px; bottom: -20px; font-size: 120px; opacity: .18;
+    }
+    .contagem .rotulo { font-weight: 800; opacity: .9; text-transform: uppercase; font-size: 13px; letter-spacing: .08em; }
+    .contagem h2 { margin: 6px 0 2px; font-size: 28px; font-weight: 900; }
+    .relogio { display: flex; gap: 10px; margin-top: 18px; }
+    .relogio div {
+        background: rgba(255,255,255,.18); border-radius: 14px; padding: 10px 6px; min-width: 70px; text-align: center;
+    }
+    .relogio strong { display: block; font-size: 30px; font-weight: 900; line-height: 1; }
+    .relogio span { font-size: 12px; font-weight: 700; opacity: .9; }
+    .e-hoje { font-size: 40px; font-weight: 900; margin-top: 14px; animation: pulsar 1s infinite alternate; }
+    @keyframes pulsar { to { transform: scale(1.06); } }
+
+    .contadores { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .contador { text-align: center; padding: 16px; }
+    .contador strong { display: block; font-size: 34px; font-weight: 900; color: var(--roxo); }
+
+    /* Roda do ano */
+    .roda { display: flex; flex-direction: column; align-items: center; }
+    .roda h3 { margin: 0 0 4px; align-self: flex-start; }
+    .roda svg { width: 100%; max-width: 400px; }
+    .roda svg { cursor: grab; touch-action: none; user-select: none; }
+    .roda svg.arrastando { cursor: grabbing; }
+    .roda .bolinha { cursor: pointer; transition: r .15s; }
+    .roda .bolinha:hover { r: 11; }
+    /* O grupo gira em volta do centro (200, 200); cada texto gira em volta de si mesmo */
+    #roda-giratoria { transform-box: view-box; transform-origin: 200px 200px; }
+    #roda-giratoria text { transform-box: fill-box; transform-origin: center; }
+    #roda-giratoria.voltando { transition: transform .8s cubic-bezier(.2, .9, .3, 1); }
+    #roda-giratoria.voltando text { transition: transform .8s cubic-bezier(.2, .9, .3, 1); }
+
+    /* Pop-up */
+    .popup-fundo { position: fixed; inset: 0; background: rgba(30, 20, 60, .45); display: grid; place-items: center; z-index: 50; padding: 20px; }
+    .popup-fundo[hidden] { display: none; }
+    .popup { background: #fff; border-radius: 22px; padding: 28px; width: 340px; max-width: 100%; text-align: center; position: relative; animation: popIn .35s cubic-bezier(.2, 1.5, .4, 1); }
+    @keyframes popIn { from { transform: scale(.6); opacity: 0; } }
+    .popup .avatar { width: 72px; height: 72px; font-size: 26px; margin: 0 auto 10px; }
+    .popup h3 { margin: 0; font-size: 22px; }
+    .popup-quando { font-weight: 900; color: var(--roxo); font-size: 18px; }
+    .popup-botoes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .popup-fechar { position: absolute; top: 12px; right: 14px; border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--cinza); }
+    .roda .mes-texto { font-size: 12px; font-weight: 800; fill: var(--cinza); }
+    .roda .mes-texto.atual { fill: var(--rosa); }
+
+    /* Hoje */
+    .faixa-hoje {
+        background: linear-gradient(135deg, #ffc94d, #ff5c8a); color: #fff; font-weight: 900; font-size: 18px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 0;
+    }
+
+    /* Filtros e lista */
+    .barra { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 26px 0 16px; }
+    .barra h2 { margin: 0 auto 0 0; font-size: 22px; font-weight: 900; }
+    .filtro {
+        text-decoration: none; font-weight: 800; font-size: 14px; color: var(--cinza);
+        padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--borda);
+    }
+    .filtro.ativo { background: var(--roxo); border-color: var(--roxo); color: #fff; }
+    .busca { display: flex; gap: 6px; }
+    .busca input { width: 200px; padding: 8px 12px; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .pessoa { display: flex; gap: 14px; align-items: flex-start; margin: 0; transition: transform .15s; }
+    .pessoa:hover { transform: translateY(-3px); }
+    .pessoa.hoje { border: 2px solid var(--rosa); background: #fff6f9; }
+    .pessoa.semana { border-top: 4px solid var(--amarelo); }
+    .pessoa h3 { margin: 0; font-size: 18px; }
+    .pessoa h3 a { color: var(--texto); text-decoration: none; }
+    .pessoa h3 a:hover { color: var(--roxo); }
+    .pessoa .info { flex: 1; min-width: 0; }
+    .quando { font-weight: 800; color: var(--roxo); margin: 4px 0 8px; }
+    .pessoa.hoje .quando { color: var(--rosa); }
+    .acoes { display: flex; gap: 10px; margin-top: 10px; font-size: 14px; font-weight: 700; }
+    .acoes a { text-decoration: none; }
+    .vazio { text-align: center; padding: 40px; }
+    .vazio .emoji { font-size: 60px; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>Olá, {{ user.username }}! 👋</h1>
+<p class="subtitulo">Todos os aniversários da sua galera em um só lugar.</p>
+
+{% if aniversariantes_hoje %}
+    <div class="card faixa-hoje aparecer" data-confete>
+        <span>🎉 Hoje é aniversário de
+            {% for pessoa in aniversariantes_hoje %}{{ pessoa.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}!</span>
+        <span style="display:flex; gap:8px">
+            <a class="botao secundario pequeno" href="{% url 'bolo' aniversariantes_hoje.0.pk %}">🎂 Soprar velas</a>
+            <a class="botao secundario pequeno" href="{% url 'cartao' aniversariantes_hoje.0.pk %}">💌 Mandar parabéns</a>
+        </span>
+    </div>
+{% endif %}
+
+<div class="painel">
+    <div>
+        {% if proximo %}
+            <div class="card contagem aparecer">
+                <div class="rotulo">Próximo aniversário</div>
+                <h2>{{ proximo.nome }} {{ proximo.signo.emoji }}</h2>
+                <div>{{ proximo.proximo_aniversario|date:"d \d\e F, l" }} · vai fazer {{ proximo.idade_que_vai_fazer }} anos</div>
+                {% if proximo.e_hoje %}
+                    <div class="e-hoje">É HOJE! 🎂</div>
+                {% else %}
+                    {# O JavaScript lá embaixo atualiza esses números a cada segundo #}
+                    <div class="relogio" id="relogio" data-alvo="{{ proximo.proximo_aniversario|date:'Y-m-d' }}">
+                        <div><strong id="dias">--</strong><span>dias</span></div>
+                        <div><strong id="horas">--</strong><span>horas</span></div>
+                        <div><strong id="minutos">--</strong><span>min</span></div>
+                        <div><strong id="segundos">--</strong><span>seg</span></div>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="contadores">
+            <div class="card contador"><strong>{{ total_pendentes }}</strong>pendentes</div>
+            <div class="card contador"><strong>{{ total_parabenizados }}</strong>já parabenizados</div>
+        </div>
+        <a class="botao" href="{% url 'criar_aniversario' %}">+ Cadastrar aniversário</a>
+    </div>
+
+    <div class="card roda aparecer">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%">
+            <h3>🎡 Roda do ano</h3>
+            <button class="botao secundario pequeno" type="button" id="roda-hoje">⟲ Voltar para hoje</button>
+        </div>
+        <p class="muted" style="margin:0; align-self:flex-start">Arraste para girar. Clique numa bolinha para ver a pessoa.</p>
+        {# localize off: em pt-br o Django escreveria 200,5 (vírgula) e o SVG precisa de 200.5 (ponto) #}
+        {% localize off %}
+        <svg id="roda" viewBox="-10 -10 420 420" role="img" aria-label="Roda do ano com os aniversários">
+            {# Tudo dentro deste <g> gira junto quando você arrasta (roda.js) #}
+            <g id="roda-giratoria">
+                <circle cx="200" cy="200" r="150" fill="none" stroke="#efe9fb" stroke-width="44"/>
+                {% for mes in roda.meses %}
+                    <line x1="{{ mes.x1 }}" y1="{{ mes.y1 }}" x2="{{ mes.x2 }}" y2="{{ mes.y2 }}" stroke="#fff" stroke-width="3"/>
+                    <text x="{{ mes.tx }}" y="{{ mes.ty }}" text-anchor="middle" dominant-baseline="middle"
+                          class="mes-texto {% if mes.atual %}atual{% endif %}">{{ mes.nome }}</text>
+                {% endfor %}
+                {# Ponteiro do dia de hoje #}
+                <line x1="200" y1="200" x2="{{ roda.hoje_x }}" y2="{{ roda.hoje_y }}" stroke="#ff5c8a" stroke-width="3" stroke-linecap="round"/>
+                {# Uma bolinha para cada aniversário. Os data-* são lidos pelo roda.js para montar o pop-up #}
+                {% for b in roda.bolinhas %}
+                    <circle class="bolinha" cx="{{ b.x }}" cy="{{ b.y }}" r="8" fill="{{ b.cor }}" stroke="#fff" stroke-width="2.5"
+                            data-nome="{{ b.pessoa.nome }}"
+                            data-iniciais="{{ b.pessoa.iniciais }}"
+                            data-cor="{{ b.cor }}"
+                            data-data="{{ b.pessoa.data_nascimento|date:'d/m' }}"
+                            data-signo="{{ b.pessoa.signo.emoji }} {{ b.pessoa.signo.nome }}"
+                            data-idade="{{ b.pessoa.idade_que_vai_fazer }}"
+                            data-dias="{{ b.pessoa.dias_para_aniversario }}"
+                            data-detalhe="{% url 'detalhe_aniversario' b.pessoa.pk %}"
+                            data-cartao="{% url 'cartao' b.pessoa.pk %}"
+                            data-bolo="{% url 'bolo' b.pessoa.pk %}">
+                        <title>{{ b.pessoa.nome }} — {{ b.pessoa.data_nascimento|date:"d/m" }}</title>
+                    </circle>
+                {% endfor %}
+            </g>
+            {# O centro fica parado #}
+            <circle cx="200" cy="200" r="34" fill="#fff" stroke="#efe9fb" stroke-width="2"/>
+            <text x="200" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#7a7490">HOJE</text>
+            <text x="200" y="213" text-anchor="middle" font-size="14" font-weight="900" fill="#ff5c8a">{% now "d/m" %}</text>
+        </svg>
+        {% endlocalize %}
+    </div>
+
+    {# Pop-up que abre ao clicar numa bolinha (preenchido pelo roda.js) #}
+    <div class="popup-fundo" id="popup" hidden>
+        <div class="popup">
+            <button class="popup-fechar" type="button" id="popup-fechar" aria-label="Fechar">✕</button>
+            <div class="avatar" id="popup-avatar"></div>
+            <h3 id="popup-nome"></h3>
+            <p class="muted" id="popup-info"></p>
+            <p class="popup-quando" id="popup-quando"></p>
+            <div class="popup-botoes">
+                <a class="botao pequeno" id="popup-detalhe">Ver detalhes</a>
+                <a class="botao secundario pequeno" id="popup-cartao">💌 Cartão</a>
+                <a class="botao secundario pequeno" id="popup-bolo">🎂 Bolo</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="barra">
+    <h2>Próximos aniversários</h2>
+    <a class="filtro {% if status == 'todos' %}ativo{% endif %}" href="?status=todos">Todos</a>
+    <a class="filtro {% if status == 'pendentes' %}ativo{% endif %}" href="?status=pendentes">Pendentes</a>
+    <a class="filtro {% if status == 'parabenizados' %}ativo{% endif %}" href="?status=parabenizados">Parabenizados</a>
+    <form class="busca" method="get" action="{% url 'lista_aniversarios' %}">
+        <input type="hidden" name="status" value="{{ status }}">
+        <input type="text" name="q" value="{{ busca }}" placeholder="🔍 Buscar por nome">
+    </form>
+</div>
+
+<div class="grade">
+{% for aniversario in aniversarios %}
+    <div class="card pessoa {% if aniversario.e_hoje %}hoje{% elif aniversario.e_esta_semana %}semana{% endif %}">
+        <div class="avatar" style="background: {{ aniversario.signo.cor }}">{{ aniversario.iniciais }}</div>
+        <div class="info">
+            <h3><a href="{% url 'detalhe_aniversario' aniversario.pk %}">{{ aniversario.nome }}</a></h3>
+            <div class="quando">
+                {% if aniversario.e_hoje %}🎂 É hoje!
+                {% elif aniversario.dias_para_aniversario == 1 %}⏰ É amanhã!
+                {% else %}em {{ aniversario.dias_para_aniversario }} dias{% endif %}
+                <span class="muted">· {{ aniversario.data_nascimento|date:"d/m" }} · {{ aniversario.idade_que_vai_fazer }} anos</span>
+            </div>
+            <span class="etiqueta" title="{{ aniversario.signo.elemento }}">{{ aniversario.signo.emoji }} {{ aniversario.signo.nome }}</span>
+            <span class="etiqueta">{{ aniversario.get_relacao_display }}</span>
+            {% if aniversario.parabenizado %}
+                <span class="etiqueta ok">✓ parabenizado</span>
+            {% else %}
+                <span class="etiqueta pendente">pendente</span>
+            {% endif %}
+            <div class="acoes">
+                <a href="{% url 'cartao' aniversario.pk %}">💌 Cartão</a>
+                <a href="{% url 'editar_aniversario' aniversario.pk %}">Editar</a>
+                <a href="{% url 'excluir_aniversario' aniversario.pk %}" style="color: var(--vermelho)">Excluir</a>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="card vazio" style="grid-column: 1 / -1">
+        <div class="emoji">🎈</div>
+        {% if busca %}
+            <p>Ninguém encontrado com "{{ busca }}".</p>
+        {% else %}
+            <p>Nenhum aniversário por aqui ainda.</p>
+            <a class="botao" href="{% url 'criar_aniversario' %}">Cadastrar o primeiro</a>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'aniversarios/js/roda.js' %}"></script>
+<script>
+    /* Contagem regressiva: calcula quanto falta até a meia-noite do dia do aniversário */
+    const relogio = document.getElementById("relogio");
+    if (relogio) {
+        const [ano, mes, dia] = relogio.dataset.alvo.split("-").map(Number);
+        const alvo = new Date(ano, mes - 1, dia);  // mês no JavaScript começa em 0
+
+        function atualizar() {
+            let resto = Math.max(0, Math.floor((alvo - new Date()) / 1000));  // segundos
+            const dias = Math.floor(resto / 86400); resto %= 86400;
+            const horas = Math.floor(resto / 3600); resto %= 3600;
+            const minutos = Math.floor(resto / 60);
+            const segundos = resto % 60;
+            document.getElementById("dias").textContent = dias;
+            document.getElementById("horas").textContent = String(horas).padStart(2, "0");
+            document.getElementById("minutos").textContent = String(minutos).padStart(2, "0");
+            document.getElementById("segundos").textContent = String(segundos).padStart(2, "0");
+        }
+        atualizar();
+        setInterval(atualizar, 1000);
+    }
+</script>
+{% endblock %}

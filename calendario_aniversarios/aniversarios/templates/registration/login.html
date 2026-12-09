@@ -1,0 +1,34 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}Entrar{% endblock %}
+
+{% block conteudo %}
+<div class="card caixa-conta">
+    <h1>Entrar</h1>
+
+    {% if form.non_field_errors %}
+        <div class="mensagem" style="border-color:#d64545; background:#fdecec">
+            Usuário ou senha incorretos. Tente de novo.
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <p>
+            <label for="{{ form.username.id_for_label }}">Usuário</label>
+            {{ form.username }}
+        </p>
+        <p>
+            <label for="{{ form.password.id_for_label }}">Senha</label>
+            {{ form.password }}
+        </p>
+        {# Leva a pessoa de volta para a página que ela tentou abrir antes do login #}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="botao" type="submit">Entrar</button>
+    </form>
+
+    <p class="muted" style="margin-top:16px">
+        Ainda não tem conta? <a href="{% url 'cadastro' %}">Crie uma aqui</a>.
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Niver{% endblock %} · Niver</title>
+    {# Ícone da aba: um emoji de bolo desenhado num SVG #}
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Cores e medidas usadas no site inteiro ===== */
+        :root {
+            --roxo: #7c4dff;
+            --roxo-escuro: #5b2fd6;
+            --roxo-claro: #f1ebff;
+            --rosa: #ff5c8a;
+            --amarelo: #ffc94d;
+            --texto: #2a2440;
+            --cinza: #7a7490;
+            --borda: #ebe6f5;
+            --fundo: #faf7ff;
+            --verde: #22a565;
+            --vermelho: #e04848;
+            --sombra: 0 6px 24px rgba(91, 47, 214, .08);
+            --gradiente: linear-gradient(135deg, var(--roxo) 0%, var(--rosa) 100%);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 0%, #f3ecff 0, transparent 40%),
+                radial-gradient(circle at 90% 10%, #ffeef4 0, transparent 35%),
+                var(--fundo);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+        a { color: var(--roxo); }
+
+        /* ===== Cabeçalho ===== */
+        header {
+            position: sticky; top: 0; z-index: 10;
+            background: rgba(255, 255, 255, .85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--borda);
+        }
+        .topo {
+            max-width: 1080px; margin: 0 auto; padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .logo {
+            font-weight: 900; font-size: 24px; text-decoration: none;
+            background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .menu { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .menu a {
+            text-decoration: none; color: var(--texto); font-weight: 700; font-size: 15px;
+            padding: 8px 12px; border-radius: 10px;
+        }
+        .menu a:hover { background: var(--roxo-claro); color: var(--roxo); }
+        .menu a.ativo { background: var(--roxo-claro); color: var(--roxo); }
+        .usuario { display: flex; align-items: center; gap: 8px; margin-left: 12px; font-size: 14px; color: var(--cinza); }
+        .usuario button {
+            background: none; border: 1px solid var(--borda); border-radius: 8px;
+            padding: 6px 10px; font: inherit; font-weight: 700; color: var(--cinza); cursor: pointer;
+        }
+        .usuario button:hover { border-color: var(--rosa); color: var(--rosa); }
+
+        main { max-width: 1080px; margin: 28px auto 60px; padding: 0 20px; }
+        h1 { font-weight: 900; font-size: 32px; margin: 0 0 6px; }
+        .subtitulo { color: var(--cinza); margin: 0 0 24px; }
+
+        /* ===== Peças reaproveitadas ===== */
+        .card {
+            background: #fff; border: 1px solid var(--borda); border-radius: 18px;
+            padding: 22px; margin-bottom: 18px; box-shadow: var(--sombra);
+        }
+        .botao {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 18px; border-radius: 12px; border: 0;
+            background: var(--gradiente); color: #fff; font: inherit; font-weight: 800; font-size: 15px;
+            text-decoration: none; cursor: pointer; transition: transform .15s, box-shadow .15s;
+            box-shadow: 0 4px 14px rgba(124, 77, 255, .3);
+        }
+        .botao:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 77, 255, .35); }
+        .botao.secundario { background: #fff; color: var(--roxo); border: 1.5px solid var(--borda); box-shadow: none; }
+        .botao.secundario:hover { border-color: var(--roxo); }
+        .botao.perigo { background: var(--vermelho); box-shadow: none; }
+        .botao.whatsapp { background: #25d366; box-shadow: 0 4px 14px rgba(37, 211, 102, .35); }
+        .botao.pequeno { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+
+        .avatar {
+            width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+            display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 17px;
+        }
+        .etiqueta {
+            display: inline-block; font-size: 12px; font-weight: 800;
+            padding: 3px 10px; border-radius: 999px; background: var(--roxo-claro); color: var(--roxo);
+        }
+        .etiqueta.ok { background: #e3f7ec; color: var(--verde); }
+        .etiqueta.pendente { background: #fff3dc; color: #b9700a; }
+        .muted { color: var(--cinza); font-size: 14px; }
+
+        .mensagem {
+            padding: 14px 18px; border-radius: 14px; margin-bottom: 18px; font-weight: 700;
+            background: var(--roxo-claro); border-left: 5px solid var(--roxo);
+            animation: aparecer .4s ease;
+        }
+        .mensagem.success { background: #e3f7ec; border-color: var(--verde); }
+        .mensagem.error { background: #fdecec; border-color: var(--vermelho); }
+
+        /* Formulários */
+        form p { margin: 0 0 16px; }
+        form label { display: block; font-weight: 800; margin-bottom: 6px; }
+        input[type=text], input[type=date], input[type=password], select, textarea {
+            width: 100%; padding: 11px 14px; border: 1.5px solid var(--borda); border-radius: 12px;
+            font: inherit; background: #fff; transition: border-color .15s;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--roxo); }
+        .helptext, form ul:not(.errorlist) { color: var(--cinza); font-size: 13px; }
+        .errorlist { color: var(--vermelho); margin: 4px 0; padding-left: 18px; font-size: 14px; font-weight: 700; }
+        .caixa-conta { max-width: 440px; margin: 30px auto; }
+
+        @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .aparecer { animation: aparecer .5s ease both; }
+
+        /* Tela de confete (fica por cima de tudo, mas não bloqueia cliques) */
+        #confete { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+    </style>
+    {% block estilo %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="topo">
+            <a class="logo" href="{% url 'lista_aniversarios' %}">🎂 Niver</a>
+            <nav class="menu">
+                {% if user.is_authenticated %}
+                    {% with rota=request.resolver_match.url_name %}
+                    <a href="{% url 'lista_aniversarios' %}" class="{% if rota == 'lista_aniversarios' %}ativo{% endif %}">Início</a>
+                    <a href="{% url 'calendario_mes' %}" class="{% if rota == 'calendario_mes' %}ativo{% endif %}">Calendário</a>
+                    <a href="{% url 'duelo' %}" class="{% if rota == 'duelo' %}ativo{% endif %}">⚔️ Duelo</a>
+                    <a href="{% url 'compatibilidade' %}" class="{% if rota == 'compatibilidade' %}ativo{% endif %}">💞 Compatibilidade</a>
+                    <a href="{% url 'jogos' %}" class="{% if rota == 'jogos' %}ativo{% endif %}">🎮 Jogos</a>
+                    <a href="{% url 'galera' %}" class="{% if rota == 'galera' %}ativo{% endif %}">🏆 Galera</a>
+                    {% endwith %}
+                    <div class="usuario">
+                        Olá, <strong>{{ user.username }}</strong>
+                        {# No Django 5+, o logout precisa ser POST #}
+                        <form method="post" action="{% url 'logout' %}" style="margin:0">
+                            {% csrf_token %}
+                            <button type="submit">Sair</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}">Entrar</a>
+                    <a href="{% url 'cadastro' %}">Criar conta</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% for message in messages %}
+            <div class="mensagem {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <canvas id="confete"></canvas>
+    {# Cada interação tem seu próprio arquivo JS em aniversarios/static/aniversarios/js/ #}
+    <script src="{% static 'aniversarios/js/confete.js' %}"></script>
+    {% block script %}{% endblock %}
+</body>
+</html>

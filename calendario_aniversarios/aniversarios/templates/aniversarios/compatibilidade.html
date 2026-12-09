@@ -1,0 +1,96 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}Compatibilidade{% endblock %}
+
+{% block estilo %}
+<style>
+    .escolha { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .escolha > div { flex: 1; min-width: 180px; }
+    .escolha label { font-weight: 800; display: block; margin-bottom: 6px; }
+
+    .resultado { text-align: center; padding: 34px 22px; }
+    .casal { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .casal .lado { text-align: center; }
+    .casal .avatar { width: 76px; height: 76px; font-size: 26px; margin: 0 auto 6px; }
+    .casal .coracao { font-size: 46px; animation: bater 0.9s ease-in-out infinite; }
+    @keyframes bater { 50% { transform: scale(1.25); } }
+
+    /* Barra que enche até a porcentagem */
+    .medidor { height: 26px; background: var(--roxo-claro); border-radius: 999px; overflow: hidden; margin: 22px auto 10px; max-width: 520px; }
+    .medidor div { height: 100%; width: 0; background: var(--gradiente); border-radius: 999px; transition: width 1.6s cubic-bezier(.2, .9, .3, 1); }
+    .porcentagem { font-size: 64px; font-weight: 900; line-height: 1; background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .veredito { font-size: 20px; font-weight: 800; margin: 10px 0 4px; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>💞 Compatibilidade</h1>
+<p class="subtitulo">Os astros (e um pouco de matemática) dizem se vocês combinam.</p>
+
+<form class="card escolha" method="get">
+    <div>
+        <label for="a">Pessoa 1</label>
+        <select name="a" id="a">
+            <option value="">Escolha...</option>
+            {% for p in aniversarios %}
+                <option value="{{ p.pk }}" {% if pessoa_a == p %}selected{% endif %}>{{ p.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="b">Pessoa 2</label>
+        <select name="b" id="b">
+            <option value="">Escolha...</option>
+            {% for p in aniversarios %}
+                <option value="{{ p.pk }}" {% if pessoa_b == p %}selected{% endif %}>{{ p.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="botao" type="submit">Calcular 💘</button>
+</form>
+
+{% if pessoa_a and pessoa_b and pessoa_a == pessoa_b %}
+    <div class="mensagem error">Todo mundo é 100% compatível consigo mesmo 😌 Escolha duas pessoas diferentes.</div>
+{% endif %}
+
+{% if resultado %}
+    <div class="card resultado aparecer" {% if resultado.porcentagem >= 90 %}data-confete{% endif %}>
+        <div class="casal">
+            <div class="lado">
+                <div class="avatar" style="background: {{ resultado.signo_a.cor }}">{{ pessoa_a.iniciais }}</div>
+                <strong>{{ pessoa_a.nome }}</strong><br>
+                <span class="muted">{{ resultado.signo_a.emoji }} {{ resultado.signo_a.nome }} · {{ resultado.signo_a.elemento }}</span>
+            </div>
+            <div class="coracao">💖</div>
+            <div class="lado">
+                <div class="avatar" style="background: {{ resultado.signo_b.cor }}">{{ pessoa_b.iniciais }}</div>
+                <strong>{{ pessoa_b.nome }}</strong><br>
+                <span class="muted">{{ resultado.signo_b.emoji }} {{ resultado.signo_b.nome }} · {{ resultado.signo_b.elemento }}</span>
+            </div>
+        </div>
+
+        <div class="medidor"><div id="barra" data-valor="{{ resultado.porcentagem }}"></div></div>
+        <div class="porcentagem"><span id="numero">0</span>%</div>
+        <div class="veredito">{{ resultado.veredito }}</div>
+        <div class="muted">Bônus dos astros: {{ resultado.motivo }}.</div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block script %}
+<script>
+    /* Animação: a barra enche e o número sobe de 0 até a porcentagem */
+    const barra = document.getElementById("barra");
+    if (barra) {
+        const valor = Number(barra.dataset.valor);
+        setTimeout(() => (barra.style.width = valor + "%"), 100);
+        let atual = 0;
+        const timer = setInterval(() => {
+            atual++;
+            document.getElementById("numero").textContent = atual;
+            if (atual >= valor) clearInterval(timer);
+        }, 1500 / Math.max(valor, 1));
+        if (valor === 0) clearInterval(timer);
+    }
+</script>
+{% endblock %}

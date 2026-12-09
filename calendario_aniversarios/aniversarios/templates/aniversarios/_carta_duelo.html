@@ -1,0 +1,21 @@
+{# Uma carta do duelo. Usada duas vezes no duelo.html com {% include %}. #}
+{# Os valores começam escondidos ("???") e o duelo.js revela cada um na sua rodada. #}
+<div class="carta-flip virada" id="carta-{{ lado }}">
+    <div class="carta-interna">
+        <div class="frente">
+            <div class="cabeca" style="background: {{ carta.signo.cor }}">
+                <div class="avatar">{{ carta.pessoa.iniciais }}</div>
+                <h3>{{ carta.pessoa.nome }}</h3>
+                <span>{{ carta.signo.emoji }} {{ carta.signo.nome }} · {{ carta.signo.elemento_emoji }} {{ carta.signo.elemento }}</span>
+            </div>
+            <ul>
+                <li data-atributo="experiencia"><span>🧓 Experiência</span><strong>???</strong></li>
+                <li data-atributo="dias"><span>📅 Dias vividos</span><strong>???</strong></li>
+                <li data-atributo="sorte"><span>🍀 Número da sorte</span><strong>???</strong></li>
+                <li data-atributo="elemento"><span>⚡ Poder do elemento</span><strong>???</strong></li>
+                <li data-atributo="festa"><span>🎉 Nível de festa</span><strong>???</strong></li>
+            </ul>
+        </div>
+        <div class="verso">🎂</div>
+    </div>
+</div>

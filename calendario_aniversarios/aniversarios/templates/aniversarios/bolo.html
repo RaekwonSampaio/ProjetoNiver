@@ -1,0 +1,106 @@
+{% extends "aniversarios/base.html" %}
+{% load static %}
+
+{% block titulo %}Bolo de {{ aniversario.nome }}{% endblock %}
+
+{% block estilo %}
+<style>
+    .palco {
+        background: radial-gradient(circle at 50% 30%, #3b2a6b 0%, #1d1538 70%);
+        border-radius: 28px; padding: 40px 20px 30px; text-align: center; color: #fff;
+        position: relative; overflow: hidden; box-shadow: var(--sombra);
+        transition: background 1s;
+    }
+    .palco.apagado { background: radial-gradient(circle at 50% 30%, #2a2140 0%, #120d22 70%); }
+    .palco h1 { color: #fff; }
+    .palco .subtitulo { color: #cfc6ee; }
+    .estrelas { position: absolute; inset: 0; pointer-events: none;
+        background-image: radial-gradient(2px 2px at 20% 30%, #fff8, transparent), radial-gradient(2px 2px at 80% 20%, #fff8, transparent),
+                          radial-gradient(1.5px 1.5px at 60% 70%, #fff6, transparent), radial-gradient(1.5px 1.5px at 30% 80%, #fff6, transparent),
+                          radial-gradient(2px 2px at 90% 60%, #fff7, transparent), radial-gradient(1.5px 1.5px at 10% 60%, #fff6, transparent); }
+
+    /* ===== O bolo (só HTML + CSS) ===== */
+    .bolo { position: relative; width: 340px; max-width: 90%; margin: 110px auto 10px; }
+    .velas { display: flex; justify-content: center; gap: 12px; position: absolute; left: 0; right: 0; top: -58px; flex-wrap: wrap; padding: 0 30px; }
+    .vela {
+        width: 12px; height: 46px; border-radius: 4px; cursor: pointer; position: relative;
+        background: repeating-linear-gradient(45deg, #fff 0 6px, #ff8fb1 6px 12px);
+    }
+    .vela::before { /* pavio */
+        content: ""; position: absolute; top: -7px; left: 5px; width: 2px; height: 8px; background: #3a2a1a;
+    }
+    .chama {
+        position: absolute; left: 50%; top: -30px; width: 14px; height: 24px; margin-left: -7px;
+        background: radial-gradient(ellipse at 50% 70%, #fff6c2 0%, #ffd23f 35%, #ff8a1f 70%, transparent 72%);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        filter: drop-shadow(0 0 10px #ffb33a);
+        animation: tremer .15s infinite alternate;
+        transform-origin: 50% 100%;
+    }
+    @keyframes tremer { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.92, 1.08) rotate(2deg); } }
+    .vela.apagada .chama { animation: sumir .4s forwards; }
+    @keyframes sumir { to { transform: scale(0); opacity: 0; } }
+    .fumaca {
+        position: absolute; left: 50%; top: -20px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+        background: #bbb8; opacity: 0; pointer-events: none;
+    }
+    .vela.apagada .fumaca { animation: fumacinha 1.4s ease-out forwards; }
+    @keyframes fumacinha { 0% { opacity: .8; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) translateX(8px) scale(3); } }
+
+    .andar { border-radius: 16px 16px 10px 10px; position: relative; margin: 0 auto; }
+    .andar.cima { width: 70%; height: 70px; background: linear-gradient(#ffb3c8, #ff8fb1); }
+    .andar.baixo { width: 100%; height: 95px; background: linear-gradient(#a77bff, #7c4dff); margin-top: -4px; }
+    .cobertura { position: absolute; top: 0; left: 0; right: 0; height: 22px; border-radius: 16px 16px 0 0; background: #fff;
+        -webkit-mask: radial-gradient(circle at 12px 22px, transparent 9px, #000 10px) 0 0 / 24px 30px repeat-x;
+                mask: radial-gradient(circle at 12px 22px, transparent 9px, #000 10px) 0 0 / 24px 30px repeat-x; }
+    .andar.baixo .cobertura { background: #ffe1ea; }
+    .idade-bolo { position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; font-weight: 900; padding-top: 14px; text-shadow: 0 2px 0 #0002; }
+    .prato { width: 115%; height: 16px; margin: -4px 0 0 -7.5%; background: #e6e2f0; border-radius: 50%; }
+
+    .controles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+    .medidor-sopro { width: 260px; max-width: 80%; height: 12px; margin: 14px auto 0; background: #ffffff22; border-radius: 99px; overflow: hidden; display: none; }
+    .medidor-sopro div { height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #ffc94d, #ff5c8a); transition: width .08s; }
+    .status { margin-top: 10px; color: #cfc6ee; font-weight: 700; min-height: 24px; }
+    .parabens-final { display: none; margin-top: 18px; }
+    .parabens-final h2 { font-size: 34px; margin: 0 0 12px; animation: aparecer .5s ease both; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="palco" id="palco">
+    <div class="estrelas"></div>
+    <h1>🎂 Faça um pedido!</h1>
+    <p class="subtitulo">Sopre no microfone para apagar as velas de {{ aniversario.nome.split.0 }}, ou clique nelas.</p>
+
+    <div class="bolo">
+        <div class="velas">
+            {% for vela in velas %}
+                <div class="vela" title="Clique para apagar"><div class="chama"></div><div class="fumaca"></div></div>
+            {% endfor %}
+        </div>
+        <div class="andar cima"><div class="cobertura"></div></div>
+        <div class="andar baixo"><div class="cobertura"></div><div class="idade-bolo">{{ aniversario.idade_que_vai_fazer }}</div></div>
+        <div class="prato"></div>
+    </div>
+
+    <div class="controles" id="controles">
+        <button class="botao" id="microfone" type="button">🎤 Soprar no microfone</button>
+    </div>
+    <div class="medidor-sopro" id="medidor"><div id="medidor-barra"></div></div>
+    <div class="status" id="status"></div>
+
+    <div class="parabens-final" id="final">
+        <h2>🎉 Parabéns, {{ aniversario.nome.split.0 }}!</h2>
+        <div class="controles" style="margin-top:0">
+            <a class="botao" href="{% url 'cartao' aniversario.pk %}">💌 Mandar cartão</a>
+            <button class="botao secundario" id="reacender" type="button">🔥 Acender de novo</button>
+        </div>
+    </div>
+</div>
+
+<p style="margin-top:18px"><a href="{% url 'detalhe_aniversario' aniversario.pk %}">← Voltar para {{ aniversario.nome }}</a></p>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'aniversarios/js/bolo.js' %}"></script>
+{% endblock %}

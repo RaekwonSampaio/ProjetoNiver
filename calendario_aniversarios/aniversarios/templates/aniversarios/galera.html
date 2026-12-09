@@ -1,0 +1,95 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}Galera{% endblock %}
+
+{% block estilo %}
+<style>
+    .destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .destaque { margin: 0; }
+    .destaque .emoji { font-size: 34px; }
+    .destaque .rotulo { color: var(--cinza); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+    .destaque strong { display: block; font-size: 22px; font-weight: 900; margin: 2px 0; }
+
+    /* Gráfico de barras dos meses (feito só com CSS) */
+    .grafico { display: flex; align-items: flex-end; gap: 8px; height: 180px; padding-top: 10px; }
+    .grafico .coluna { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .grafico .barra {
+        width: 100%; background: var(--gradiente); border-radius: 8px 8px 4px 4px; min-height: 4px;
+        transform-origin: bottom; animation: crescer .9s ease both;
+    }
+    .grafico .barra.zero { background: var(--borda); }
+    @keyframes crescer { from { transform: scaleY(0); } }
+    .grafico .qtd { font-weight: 900; font-size: 13px; margin-bottom: 4px; color: var(--roxo); }
+    .grafico .mes { font-size: 12px; font-weight: 800; color: var(--cinza); margin-top: 6px; }
+
+    .conquistas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .conquista { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; border: 2px solid var(--borda); background: #fff; }
+    .conquista .emoji { font-size: 32px; }
+    .conquista strong { display: block; }
+    .conquista.ok { border-color: var(--amarelo); background: #fffbef; }
+    .conquista.bloqueada { opacity: .5; filter: grayscale(1); }
+    .progresso { font-weight: 900; color: var(--roxo); }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>🏆 Galera</h1>
+<p class="subtitulo">Ranking e estatísticas da sua turma de aniversariantes.</p>
+
+{% if ranking %}
+    <div class="destaques">
+        <a class="card destaque" href="{% url 'detalhe_aniversario' ranking.mais_velho.pk %}" style="text-decoration:none; color:inherit">
+            <div class="emoji">🧓</div><div class="rotulo">Mais experiente</div>
+            <strong>{{ ranking.mais_velho.nome }}</strong>
+            <span class="muted">nasceu em {{ ranking.mais_velho.data_nascimento|date:"d/m/Y" }}</span>
+        </a>
+        <a class="card destaque" href="{% url 'detalhe_aniversario' ranking.mais_novo.pk %}" style="text-decoration:none; color:inherit">
+            <div class="emoji">👶</div><div class="rotulo">Caçula</div>
+            <strong>{{ ranking.mais_novo.nome }}</strong>
+            <span class="muted">nasceu em {{ ranking.mais_novo.data_nascimento|date:"d/m/Y" }}</span>
+        </a>
+        <div class="card destaque">
+            <div class="emoji">🥳</div><div class="rotulo">Mês da festa</div>
+            <strong>{{ ranking.mes_da_festa }}</strong>
+            <span class="muted">{{ ranking.qtd_mes_da_festa }} aniversário{{ ranking.qtd_mes_da_festa|pluralize }}</span>
+        </div>
+        <div class="card destaque">
+            <div class="emoji">✨</div><div class="rotulo">Signo dominante</div>
+            <strong>{{ ranking.signo_dominante }}</strong>
+            <span class="muted">{{ ranking.qtd_signo }} pessoa{{ ranking.qtd_signo|pluralize }}</span>
+        </div>
+        <div class="card destaque">
+            <div class="emoji">{{ ranking.elemento_emoji }}</div><div class="rotulo">Elemento da galera</div>
+            <strong>{{ ranking.elemento_dominante }}</strong>
+            <span class="muted">{{ ranking.qtd_elemento }} pessoa{{ ranking.qtd_elemento|pluralize }}</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0">📊 Aniversários por mês</h2>
+        <div class="grafico">
+            {% for b in ranking.barras_meses %}
+                <div class="coluna">
+                    <span class="qtd">{% if b.qtd %}{{ b.qtd }}{% endif %}</span>
+                    <div class="barra {% if not b.qtd %}zero{% endif %}" style="height: {{ b.altura }}%; animation-delay: {{ forloop.counter0 }}00ms"></div>
+                    <span class="mes">{{ b.mes }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <div class="card">Cadastre alguns aniversários para ver o ranking da galera. 🎈</div>
+{% endif %}
+
+<div class="card">
+    <h2 style="margin-top:0">🏅 Conquistas <span class="progresso">{{ total_conquistadas }}/{{ conquistas|length }}</span></h2>
+    <div class="conquistas">
+        {% for c in conquistas %}
+            <div class="conquista {% if c.conquistada %}ok{% else %}bloqueada{% endif %}">
+                <span class="emoji">{{ c.emoji }}</span>
+                <div><strong>{{ c.nome }}</strong><span class="muted">{{ c.descricao }}</span></div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

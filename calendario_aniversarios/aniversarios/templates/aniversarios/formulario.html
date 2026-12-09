@@ -1,0 +1,21 @@
+{% extends "aniversarios/base.html" %}
+
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block conteudo %}
+<h1>{{ titulo_pagina }}</h1>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button class="botao" type="submit">Salvar</button>
+        {% if aniversario %}
+            <a class="botao secundario" href="{% url 'detalhe_aniversario' aniversario.pk %}">Cancelar</a>
+        {% else %}
+            <a class="botao secundario" href="{% url 'lista_aniversarios' %}">Cancelar</a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

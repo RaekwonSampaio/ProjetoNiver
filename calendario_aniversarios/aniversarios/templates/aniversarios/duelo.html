@@ -1,0 +1,156 @@
+{% extends "aniversarios/base.html" %}
+{% load static %}
+
+{% block titulo %}Duelo{% endblock %}
+
+{% block estilo %}
+<style>
+    .escolha { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .escolha > div { flex: 1; min-width: 180px; }
+    .escolha label { font-weight: 800; display: block; margin-bottom: 6px; }
+    .gemeos a { display: inline-block; margin: 4px 6px 4px 0; }
+
+    /* ===== Placar com barras de vida ===== */
+    .placar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center; margin: 24px 0 10px; }
+    .vida-nome { font-weight: 900; font-size: 18px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .vida { height: 18px; background: #eee8f8; border-radius: 99px; overflow: hidden; }
+    .vida div { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #84e1a8); transition: width .6s ease, background .6s; }
+    .vida div.media { background: linear-gradient(90deg, #ffb020, #ffd36b); }
+    .vida div.baixa { background: linear-gradient(90deg, #e04848, #ff8a8a); }
+    .lado-b .vida-nome { flex-direction: row-reverse; }
+    .lado-b .vida { transform: scaleX(-1); }
+    .rodada { font-weight: 900; color: var(--cinza); text-align: center; font-size: 14px; }
+    .rodada strong { display: block; font-size: 26px; color: var(--roxo); }
+
+    .narrador {
+        text-align: center; font-size: 20px; font-weight: 900; min-height: 34px; margin: 6px 0 14px;
+    }
+    .narrador.pop { animation: pop .4s ease; }
+    @keyframes pop { 50% { transform: scale(1.12); } }
+
+    /* ===== Arena e cartas que viram ===== */
+    .arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center; }
+    @media (max-width: 720px) { .arena, .placar { grid-template-columns: 1fr; } }
+    .vs { font-size: 44px; font-weight: 900; text-align: center;
+        background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .carta-flip { perspective: 1200px; }
+    .carta-interna { position: relative; transition: transform .8s cubic-bezier(.3, 1.4, .5, 1); transform-style: preserve-3d; min-height: 420px; }
+    .carta-flip.virada .carta-interna { transform: rotateY(180deg); }  /* mostrando o verso */
+    .frente, .verso {
+        position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        border-radius: 22px; overflow: hidden; border: 3px solid var(--borda); background: #fff; box-shadow: var(--sombra);
+    }
+    .verso {
+        transform: rotateY(180deg); display: grid; place-items: center; font-size: 80px; color: #fff;
+        background: repeating-linear-gradient(45deg, #7c4dff 0 18px, #8f66ff 18px 36px); border-color: #fff;
+    }
+    .frente .cabeca { padding: 20px; color: #fff; text-align: center; }
+    .frente .cabeca .avatar { margin: 0 auto 8px; width: 64px; height: 64px; font-size: 22px; background: rgba(255,255,255,.3); }
+    .frente .cabeca h3 { margin: 0; font-size: 22px; font-weight: 900; }
+    .frente .cabeca span { font-weight: 700; opacity: .9; }
+    .frente ul { list-style: none; margin: 0; padding: 8px 16px 16px; }
+    .frente li { display: flex; justify-content: space-between; padding: 9px 8px; border-bottom: 1px dashed var(--borda); font-weight: 700; border-radius: 8px; transition: background .3s; }
+    .frente li:last-child { border-bottom: 0; }
+    .frente li strong { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .frente li.jogando { background: #fff6d9; }
+    .frente li.ganhou { background: #e3f7ec; color: var(--verde); }
+    .frente li.perdeu { background: #fdecec; color: var(--vermelho); text-decoration: line-through; }
+    .frente li.empatou { background: #eef0f5; }
+
+    .carta-flip.apanhando { animation: tremer .45s ease; }
+    @keyframes tremer { 20%, 60% { transform: translateX(-10px) rotate(-2deg); } 40%, 80% { transform: translateX(10px) rotate(2deg); } }
+    .carta-flip.campea .frente { border-color: var(--amarelo); box-shadow: 0 0 0 6px rgba(255,201,77,.4), var(--sombra); }
+    .carta-flip.derrotada { filter: grayscale(.9) opacity(.6); transition: filter .8s; }
+
+    .atributos { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .atributos .botao:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+    .fim { display: none; text-align: center; }
+    .fim h2 { font-size: 30px; margin: 0 0 12px; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<h1>⚔️ Duelo de aniversariantes</h1>
+<p class="subtitulo">Escolha dois lutadores. Em cada rodada você escolhe um atributo: quem tiver o maior valor acerta o golpe!</p>
+
+{% if gemeos %}
+    <div class="card gemeos">
+        <strong>👯 Gêmeos de data</strong> <span class="muted">(fazem aniversário no mesmo dia, duelo obrigatório!)</span><br>
+        {% for grupo in gemeos %}
+            <a class="botao secundario pequeno" href="?a={{ grupo.0.pk }}&b={{ grupo.1.pk }}">
+                {{ grupo.0.nome }} vs {{ grupo.1.nome }} · {{ grupo.0.data_nascimento|date:"d/m" }}
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<form class="card escolha" method="get">
+    <div>
+        <label for="a">Lutador 1</label>
+        <select name="a" id="a">
+            <option value="">Escolha...</option>
+            {% for p in aniversarios %}
+                <option value="{{ p.pk }}" {% if pessoa_a == p %}selected{% endif %}>{{ p.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="b">Lutador 2</label>
+        <select name="b" id="b">
+            <option value="">Escolha...</option>
+            {% for p in aniversarios %}
+                <option value="{{ p.pk }}" {% if pessoa_b == p %}selected{% endif %}>{{ p.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="botao" type="submit">Montar duelo</button>
+</form>
+
+{% if pessoa_a and pessoa_b and pessoa_a == pessoa_b %}
+    <div class="mensagem error">Uma pessoa não pode duelar com ela mesma 😅 Escolha duas diferentes.</div>
+{% endif %}
+
+{% if carta_a %}
+    <div class="placar">
+        <div>
+            <div class="vida-nome"><span>{{ carta_a.pessoa.nome }}</span><span id="hp-texto-a">100 HP</span></div>
+            <div class="vida"><div id="hp-a"></div></div>
+        </div>
+        <div class="rodada">RODADA<strong id="rodada">1/5</strong></div>
+        <div class="lado-b">
+            <div class="vida-nome"><span>{{ carta_b.pessoa.nome }}</span><span id="hp-texto-b">100 HP</span></div>
+            <div class="vida"><div id="hp-b"></div></div>
+        </div>
+    </div>
+
+    <div class="narrador" id="narrador">Escolha um atributo para atacar! 👇</div>
+
+    <div class="arena">
+        {% include "aniversarios/_carta_duelo.html" with carta=carta_a lado="a" %}
+        <div class="vs">VS</div>
+        {% include "aniversarios/_carta_duelo.html" with carta=carta_b lado="b" %}
+    </div>
+
+    <div class="card" style="margin-top:22px">
+        <div class="atributos" id="atributos">
+            {% for chave, info in atributos.items %}
+                <button class="botao" type="button" data-atributo="{{ chave }}">{{ info.1 }} {{ info.0 }}</button>
+            {% endfor %}
+        </div>
+        <div class="fim" id="fim">
+            <h2 id="fim-texto"></h2>
+            <button class="botao" type="button" id="revanche">🔁 Revanche</button>
+        </div>
+    </div>
+
+    {# Os valores das cartas vão para o JavaScript por aqui (json_script cria um <script type="application/json">) #}
+    {{ dados_duelo|json_script:"dados-duelo" }}
+{% elif not aniversarios %}
+    <div class="card">Cadastre pelo menos duas pessoas para começar a pancadaria 🥊</div>
+{% endif %}
+{% endblock %}
+
+{% block script %}
+{% if carta_a %}<script src="{% static 'aniversarios/js/duelo.js' %}"></script>{% endif %}
+{% endblock %}
