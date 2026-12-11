@@ -1,13 +1,33 @@
-# 🎂 Niver: Calendário de Aniversários (Django)
+# 🎂 Niver: Calendário de Aniversários
 
-Projeto CRUD em Django que guarda datas de aniversário. Ele segue os requisitos do
-"Projeto Prático: Lista de Tarefas", adaptados para aniversários.
+Hoje os aniversários ficam espalhados entre redes sociais, grupos de WhatsApp, agenda do
+celular e a memória de cada um. O **Niver** junta tudo num lugar só, bonito e divertido de
+usar: avisa quem faz aniversário, monta o cartão de parabéns e ainda tem jogos com a sua galera.
+
+Projeto CRUD em **Django** feito para o curso de capacitação tecnológica em back-end do
+IFSP Piracicaba. Segue os requisitos do "Projeto Prático: Lista de Tarefas", adaptados
+para aniversários.
+
+**Tecnologias:** Python · Django · SQLite · HTML · CSS · JavaScript (sem bibliotecas externas)
+
+![Página inicial](docs/inicio.png)
+
+| Duelo de aniversariantes | Cartão de parabéns |
+|---|---|
+| ![Duelo](docs/duelo.png) | ![Cartão](docs/cartao.png) |
+| **Jogos: roleta e quiz** | **Página da pessoa** |
+| ![Jogos](docs/jogos.png) | ![Detalhe](docs/detalhe.png) |
+| **Bolo de soprar velas** | **Ranking da galera** |
+| ![Bolo](docs/bolo.png) | ![Galera](docs/galera.png) |
 
 ## Como rodar
 
-No terminal (Command Prompt), dentro da pasta `calendario_aniversarios`:
+No terminal (Command Prompt):
 
 ```bash
+git clone https://github.com/RaekwonSampaio/ProjetoNiver.git
+cd ProjetoNiver
+
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # Linux/Mac
