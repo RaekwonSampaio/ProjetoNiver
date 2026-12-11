@@ -161,10 +161,6 @@
     </header>
 
     <main>
-        {% for message in messages %}
-            <div class="mensagem {{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-
         {% block conteudo %}{% endblock %}
     </main>
 

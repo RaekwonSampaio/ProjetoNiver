@@ -54,7 +54,7 @@ Depois abra http://127.0.0.1:8000/. Você vai cair na tela de login: crie uma co
 - Cada aniversário pertence a um usuário (campo `usuario`, ForeignKey para `User`).
 - Cada pessoa só vê, edita e exclui os próprios aniversários. Se tentar abrir o
   aniversário de outro usuário pelo endereço, recebe erro 404.
-- Login e logout usam as views prontas do Django (`django.contrib.auth.urls`).
+- Login e logout usam as views prontas do Django (`LoginView` e `LogoutView`), ligadas em `projetoAniversarios/urls.py`.
   O cadastro usa o `UserCreationForm`.
 
 ## Equivalência com o enunciado
@@ -96,7 +96,6 @@ Depois abra http://127.0.0.1:8000/. Você vai cair na tela de login: crie uma co
 - Contadores de pendentes e parabenizados na página inicial
 - Lista ordenada pelo próximo aniversário, mostrando quantos dias faltam e quantos anos a pessoa vai fazer
 - Destaque visual para aniversários de hoje e dos próximos 7 dias, com aviso "Hoje é aniversário de..."
-- Mensagens de confirmação ao criar, editar, alternar e excluir
 - Busca por nome na página inicial
 - Visão de calendário mensal com navegação entre os meses
 - Quem nasceu em 29/02 aparece em 28/02 nos anos que não são bissextos
@@ -119,9 +118,9 @@ Depois abra http://127.0.0.1:8000/. Você vai cair na tela de login: crie uma co
 |---|---|
 | `aniversarios/models.py` | A tabela `Aniversario` e as contas de data (próximo aniversário, dias que faltam, idade) |
 | `aniversarios/forms.py` | Formulário de cadastro/edição e suas validações (data no futuro, telefone) |
-| `aniversarios/views.py` | CRUD, login/cadastro e calendário mensal |
+| `aniversarios/views.py` | O que o enunciado pede: CRUD dos aniversários e cadastro de usuário |
 | `aniversarios/diversao.py` | Toda a lógica divertida: signos, horóscopo, números, duelo, compatibilidade, ranking, conquistas e mensagens do cartão |
-| `aniversarios/views_diversao.py` | Páginas da parte divertida e o cálculo das posições da roda do ano |
+| `aniversarios/views_diversao.py` | Páginas extras: calendário do mês, duelo, compatibilidade, galera, cartão, bolo, jogos e a roda do ano |
 | `aniversarios/urls.py` | Liga cada endereço à sua view |
 | `aniversarios/admin.py` | Configuração do /admin/ |
 | `aniversarios/templates/` | O HTML de cada página. `base.html` tem o visual geral; `_carta_duelo.html` é uma carta do duelo (usada 2x) |

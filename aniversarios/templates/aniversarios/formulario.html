@@ -1,9 +1,9 @@
 {% extends "aniversarios/base.html" %}
 
-{% block titulo %}{{ titulo_pagina }}{% endblock %}
+{% block titulo %}{% if aniversario %}Editar aniversário{% else %}Novo aniversário{% endif %}{% endblock %}
 
 {% block conteudo %}
-<h1>{{ titulo_pagina }}</h1>
+<h1>{% if aniversario %}Editar aniversário de {{ aniversario.nome }}{% else %}Novo aniversário{% endif %}</h1>
 
 <div class="card">
     <form method="post">

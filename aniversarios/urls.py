@@ -12,7 +12,7 @@ urlpatterns = [
     path("<int:pk>/excluir/", views.excluir_aniversario, name="excluir_aniversario"),
 
     # Extras
-    path("calendario/", views.calendario_mes, name="calendario_mes"),
+    path("calendario/", views_diversao.calendario_mes, name="calendario_mes"),
     path("duelo/", views_diversao.duelo, name="duelo"),
     path("compatibilidade/", views_diversao.compatibilidade, name="compatibilidade"),
     path("galera/", views_diversao.galera, name="galera"),

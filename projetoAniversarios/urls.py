@@ -1,16 +1,19 @@
 from django.contrib import admin
-from django.urls import include, path
+from django.contrib.auth import views as auth_views
+from django.urls import path, include
 from django.views.generic import RedirectView
+from aniversarios.views import cadastrar
 
-from aniversarios.views import cadastro
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    # Login, logout e troca de senha prontos do Django:
-    # /contas/login/ (name="login") e /contas/logout/ (name="logout")
-    path("contas/", include("django.contrib.auth.urls")),
-    path("contas/cadastro/", cadastro, name="cadastro"),
-    path("aniversarios/", include("aniversarios.urls")),
-    # Quem acessar a raiz do site vai direto para a lista
-    path("", RedirectView.as_view(pattern_name="lista_aniversarios", permanent=False)),
+    path('admin/', admin.site.urls),
+    path("contas/login/", auth_views.LoginView.as_view(),
+         name="login"),
+    path("contas/logout/", auth_views.LogoutView.as_view(),
+         name="logout"),
+    path("contas/cadastro/", cadastrar,
+         name="cadastro"),
+    path('aniversarios/', include('aniversarios.urls')),
+    # Quem abrir só o endereço do site (/) vai direto para a lista
+    path('', RedirectView.as_view(pattern_name="lista_aniversarios")),
 ]

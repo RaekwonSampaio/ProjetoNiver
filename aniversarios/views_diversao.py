@@ -5,6 +5,7 @@ e cartão de parabéns. Também tem o ajudante que desenha a "roda do ano".
 As contas ficam em diversao.py; aqui só buscamos os dados do usuário logado,
 chamamos essas funções e mandamos o resultado para o template.
 """
+import calendar
 import math
 from datetime import date
 
@@ -234,4 +235,55 @@ def jogos(request):
             "meses": diversao.NOMES_MESES[1:],
         },
         "total": len(pessoas),
+    })
+
+
+# ---------------------------------------------------------------------------
+# Calendário do mês
+# ---------------------------------------------------------------------------
+
+@login_required
+def calendario_mes(request):
+    """GET /aniversarios/calendario/?mes=11&ano=2026 — grade do mês com os aniversários."""
+    hoje = timezone.localdate()
+
+    # Lê o mês e o ano da URL. Se vier algo inválido (ex.: ?mes=abc), usa o mês atual.
+    try:
+        mes = int(request.GET.get("mes", hoje.month))
+        ano = int(request.GET.get("ano", hoje.year))
+        if not 1 <= mes <= 12 or not 1 <= ano <= 9999:
+            raise ValueError
+    except ValueError:
+        mes, ano = hoje.month, hoje.year
+
+    # Agrupa as pessoas pelo dia em que fazem aniversário neste mês
+    por_dia = {}
+    for pessoa in Aniversario.objects.filter(usuario=request.user, data_nascimento__month=mes):
+        dia = pessoa._data_no_ano(ano).day
+        por_dia.setdefault(dia, []).append(pessoa)
+
+    # O módulo calendar do Python devolve as semanas do mês (dia 0 = espaço vazio)
+    semanas = []
+    for semana in calendar.Calendar(firstweekday=6).monthdayscalendar(ano, mes):
+        semanas.append([
+            {
+                "dia": dia,
+                "pessoas": por_dia.get(dia, []),
+                "hoje": dia != 0 and (ano, mes, dia) == (hoje.year, hoje.month, hoje.day),
+            }
+            for dia in semana
+        ])
+
+    mes_anterior, ano_anterior = (12, ano - 1) if mes == 1 else (mes - 1, ano)
+    mes_seguinte, ano_seguinte = (1, ano + 1) if mes == 12 else (mes + 1, ano)
+
+    return render(request, "aniversarios/calendario.html", {
+        "semanas": semanas,
+        "nome_mes": diversao.NOMES_MESES[mes],
+        "ano": ano,
+        "dias_semana": ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+        "mes_anterior": mes_anterior,
+        "ano_anterior": ano_anterior,
+        "mes_seguinte": mes_seguinte,
+        "ano_seguinte": ano_seguinte,
     })
